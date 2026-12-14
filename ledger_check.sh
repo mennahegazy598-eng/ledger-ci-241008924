@@ -43,7 +43,7 @@ if (abs_amt >= limit) {
 }
 END {
   if (NR > 1) {
-    printf "CLEARED_BALANCE: 0.00\n", cleared_sum
+    printf "CLEARED_BALANCE: %.2f\n", cleared_sum
     print "HIGH_VALUE_COUNT: " high_value_count + 0
   }
 }
