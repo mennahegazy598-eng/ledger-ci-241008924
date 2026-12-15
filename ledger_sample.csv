@@ -1,4 +1,0 @@
-tx_id,timestamp,account,currency,amount,status,memo
-TX1,2026-12-01T10:00:00Z,ACC-101,USD,250.00,CLEARED,Invoice payment
-TX2,2026-12-01T11:00:00Z,ACC-102,USD,850.00,CLEARED,High value transfer
-TX3,2026-12-01T12:00:00Z,ACC-103,USD,120.00,PENDING,Declined card

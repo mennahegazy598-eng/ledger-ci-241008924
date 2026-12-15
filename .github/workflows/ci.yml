@@ -1,36 +1,32 @@
-name: Automated Payment Ledger CI
+name: Payment Ledger CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   ledger-ci-gate:
     runs-on: ubuntu-latest
-    env:
-      HIGH_VALUE_LIMIT: "700"
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Ensure script is executable
-        run: chmod +x ledger_check.sh
-
-      - name: Run valid ledger sample check
+      - name: Stage 1 - Run CI Quality Gate
         run: |
-          OUTPUT=$(./ledger_check.sh ledger_sample.csv)
-          echo "$OUTPUT"
-          echo "$OUTPUT" | grep -F "HIGH_VALUE: TX2 account=ACC-102 amount=850.00 status=CLEARED"
-          echo "$OUTPUT" | grep -F "CLEARED_BALANCE: 1100.00"
-          echo "$OUTPUT" | grep -F "HIGH_VALUE_COUNT: 1"
+          ./scripts/check_ledger.sh
 
-      - name: Reject malformed CSV input
+      - name: Stage 2 - Generate Payment Ledger Audit Report
         run: |
-          printf 'bad,header\n' > bad_ledger.csv
-          if ./ledger_check.sh bad_ledger.csv; then
-            echo "Expected non-zero exit code for invalid CSV"
-            exit 1
-          fi
-          rm -f bad_ledger.csv
+          ./scripts/generate_ledger.sh batches > REPORT.md
+          cat REPORT.md
+          cat REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stage 3 - Upload Report Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: payment-ledger-report
+          path: REPORT.md
